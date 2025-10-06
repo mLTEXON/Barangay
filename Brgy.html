@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Barangay Certificate of Indigency Issuance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- jsPDF for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f1f5f9; }
+    .sidebar { min-height: 100vh; background-color: #1e3a8a; color: white; padding: 20px; }
+    .sidebar h2 { font-size: 1.25rem; margin-bottom: 1rem; text-align:center; font-weight:700; }
+    .menu-item { display:block; width:100%; text-align:left; padding:12px; margin-bottom:8px; border-radius:6px; background-color:#3b82f6; transition:0.2s; }
+    .menu-item:hover { background-color:#2563eb; }
+    .active { background-color:#1d4ed8; }
+    .content { padding:30px; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div class="flex">
+    <!-- LEFT COLUMN (MENU) -->
+    <aside class="sidebar w-1/4">
+      <div class="flex flex-col items-center">
+        <br> <img src="logo.png" alt="Barangay Logo" class="w-24 h-24 mb-4">
+        <h2>Barangay Santa Maria</h2>
+      </div>
+
+      <br> <button class="menu-item active" onclick="showSection('requestForm', this)">Request Form</button>
+      <button class="menu-item" onclick="showSection('secretaryPanel', this)">Secretary Panel</button>
+      <button class="menu-item" onclick="showSection('approvedList', this)">Approved Certificates</button>
+      <button class="menu-item" onclick="showSection('aboutUs', this)">About Us</button>
+    </aside>
+
+    <!-- RIGHT COLUMN (CONTENT) -->
+    <main class="w-3/4 content bg-white shadow-md rounded-lg m-6">
+
+      <!-- Request Form Section -->
+      <section id="requestForm">
+        <h2 class="text-2xl font-bold text-blue-700 mb-4">Certificate of Indigency Request Form</h2>
+        <form id="indigencyForm" class="space-y-4">
+          <div>
+            <label class="block font-medium mb-1">Full Name</label>
+            <input type="text" id="fullName" class="w-full px-3 py-2 border rounded" required>
+          </div>
+
+          <div>
+            <label class="block font-medium mb-1">Address</label>
+            <input type="text" id="address" class="w-full px-3 py-2 border rounded" required>
+          </div>
+
+          <div>
+            <label class="block font-medium mb-1">Monthly Salary (₱)</label>
+            <input type="number" id="salary" min="0" class="w-full px-3 py-2 border rounded" required placeholder="Enter monthly salary">
+          </div>
+
+          <div>
+            <label class="block font-medium mb-1">Purpose of Request</label>
+            <select id="purpose" class="w-full px-3 py-2 border rounded">
+              <option value="Medical Assistance">Medical Assistance</option>
+              <option value="Financial Support">Financial Support</option>
+              <option value="Educational Support">Educational Support</option>
+              <option value="Other">Other (please specify below)</option>
+            </select>
+            <input type="text" id="otherPurpose" placeholder="If other, specify here" class="w-full px-3 py-2 border rounded mt-2 hidden">
+          </div>
+
+          <div class="pt-2 text-left">
+            <button type="submit" class="bg-blue-600 text-white py-1.5 px-6 rounded hover:bg-blue-700">Submit Request</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Secretary Panel Section -->
+      <section id="secretaryPanel" class="hidden">
+        <h2 class="text-2xl font-bold text-blue-700 mb-4">Secretary Panel - Review Requests</h2>
+        <div id="passwordSection" class="mb-4">
+          <input type="password" id="secretaryPassword" placeholder="Enter Password" class="px-3 py-2 border rounded w-1/2">
+          <button id="enterPasswordBtn" class="ml-2 bg-blue-600 text-white px-4 py-2 rounded">Enter</button>
+        </div>
+
+        <div id="panelContent" class="hidden">
+          <table class="w-full border">
+            <thead>
+              <tr class="bg-blue-200">
+                <th class="border px-2 py-1">Name</th>
+                <th class="border px-2 py-1">Address</th>
+                <th class="border px-2 py-1">Salary</th>
+                <th class="border px-2 py-1">Purpose</th>
+                <th class="border px-2 py-1">Action</th>
+              </tr>
+            </thead>
+            <tbody id="requestTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Approved Certificates Section -->
+      <section id="approvedList" class="hidden">
+        <h2 class="text-2xl font-bold text-blue-700 mb-4">Approved Certificates</h2>
+        <table class="w-full border">
+          <thead>
+            <tr class="bg-green-200">
+              <th class="border px-2 py-1">Name</th>
+              <th class="border px-2 py-1">Address</th>
+              <th class="border px-2 py-1">Salary</th>
+              <th class="border px-2 py-1">Purpose</th>
+              <th class="border px-2 py-1">Status</th>
+              <th class="border px-2 py-1">Options</th>
+            </tr>
+          </thead>
+          <tbody id="approvedTable"></tbody>
+        </table>
+      </section>
+
+      <!-- About Us -->
+      <section id="aboutUs" class="hidden">
+        <h2 class="text-2xl font-bold text-blue-700 mb-4">About the Service</h2>
+        <p class="text-gray-700 mb-3">
+          Barangay Santa Maria is committed to serving its constituents with transparency and efficiency.
+          This online platform simplifies the process of issuing Barangay Certificates of Indigency.
+        </p>
+        <p class="text-gray-700">
+          Residents can request certificates from their homes, reducing waiting times and improving service delivery.
+        </p>
+
+      
+  <br> <h2 class="text-2xl font-bold text-blue-700 mb-4">History of Barangay Santa Maria and its Population</h2>
+        <p class="text-gray-700 mb-3">
+          Barangay Santa Maria in Lagonoy, Camarines Sur, is historically significant as the site of the first stone church in the municipality, built in 1768 and known as Nahulugang Kampana (the Fallen Bell). Though destroyed by a flood, the church's ruins and belfry remain a heritage site in Santa Maria, symbolizing the town's rich religious history dating back to the 17th century when missionaries first arrived.<br>
+        <br>The population of Santa Maria grew from 1,755 in 1990 to 3,131 in 2020, an increase of 1,376 people over the course of 30 years. The latest census figures in 2020 denote a positive annualized growth rate of 0.18%, or an increase of 27 people, from the previous population of 3,104 in 2015. </p>
+        </p>
+
+   <br> <h2 class="text-2xl font-bold text-blue-700 mb-4">Age distribution</h2>
+        <p class="text-gray-700 mb-3">
+          Combining age groups together, those aged 14 and below, consisting of the young dependent population which include infants/babies, children and young adolescents/teenagers, make up an aggregate of 34.12% (1,059). Those aged 15 up to 64, roughly, the economically active population and actual or potential members of the work force, constitute a total of 59.73% (1,854). Finally, old dependent population consisting of the senior citizens, those aged 65 and over, total 6.15% (191) in all.
+        </p>      
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ---- Helper / State ----
+    const requests = [];   // pending requests
+    const approved = [];   // approved entries with fileUrl, filename
+
+    // ---- Navigation ----
+    function showSection(id, button) {
+      document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(id);
+      if (target) target.classList.remove('hidden');
+
+      if (button) {
+        document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+        button.classList.add('active');
+      }
+    }
+
+    // ---- Secretary password ----
+    document.getElementById('enterPasswordBtn').addEventListener('click', () => {
+      const pass = document.getElementById('secretaryPassword').value;
+      if (pass === '1234') { // change password here if needed
+        document.getElementById('panelContent').classList.remove('hidden');
+        document.getElementById('passwordSection').classList.add('hidden');
+        renderRequestsTable();
+        renderApprovedTable();
+      } else {
+        alert('Incorrect password!');
+      }
+    });
+
+    // ---- Form behaviour ----
+    document.getElementById('purpose').addEventListener('change', function() {
+      const other = document.getElementById('otherPurpose');
+      other.classList.toggle('hidden', this.value !== 'Other');
+    });
+
+    document.getElementById('indigencyForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      // explicit element lookups (reliable)
+      const name = document.getElementById('fullName').value.trim();
+      const addr = document.getElementById('address').value.trim();
+      const salary = document.getElementById('salary').value.trim();
+      const purposeEl = document.getElementById('purpose');
+      const purpose = purposeEl.value === 'Other' ? document.getElementById('otherPurpose').value.trim() : purposeEl.value;
+
+      if (!name || !addr || salary === '') {
+        alert('Please complete all required fields.');
+        return;
+      }
+
+      // store request
+      requests.push({ name, address: addr, salary, purpose });
+      renderRequestsTable();
+      alert('Your request has been submitted for approval.');
+      this.reset();
+      document.getElementById('otherPurpose').classList.add('hidden');
+    });
+
+    // ---- Render pending requests in Secretary Panel ----
+    function renderRequestsTable() {
+      const tbody = document.getElementById('requestTable');
+      tbody.innerHTML = '';
+      requests.forEach((r, i) => {
+        tbody.insertAdjacentHTML('beforeend', `
+          <tr>
+            <td class="border px-2 py-1">${escapeHtml(r.name)}</td>
+            <td class="border px-2 py-1">${escapeHtml(r.address)}</td>
+            <td class="border px-2 py-1">₱${escapeHtml(r.salary)}</td>
+            <td class="border px-2 py-1">${escapeHtml(r.purpose)}</td>
+            <td class="border px-2 py-1 text-center">
+              <button class="bg-green-500 text-white px-2 py-1 rounded" onclick="approveRequest(${i})">Approve</button>
+              <button class="bg-red-500 text-white px-2 py-1 rounded" onclick="declineRequest(${i})">Decline</button>
+            </td>
+          </tr>`);
+      });
+    }
+
+    // ---- Approve / Decline ----
+    async function approveRequest(index) {
+      if (index < 0 || index >= requests.length) return;
+      const req = requests[index];
+
+      try {
+        const { blob, filename } = await createCertificatePDF(req);
+        const fileUrl = URL.createObjectURL(blob);
+
+        approved.push({
+          name: req.name,
+          address: req.address,
+          salary: req.salary,
+          purpose: req.purpose,
+          status: 'Approved',
+          fileUrl,
+          filename
+        });
+
+        // remove from pending
+        requests.splice(index, 1);
+        renderRequestsTable();
+        renderApprovedTable();
+        alert(`${req.name} has been approved and certificate generated.`);
+      } catch (err) {
+        console.error('Error generating certificate:', err);
+        alert('Failed to generate certificate. See console for details.');
+      }
+    }
+
+    function declineRequest(index) {
+      if (index < 0 || index >= requests.length) return;
+      requests.splice(index, 1);
+      renderRequestsTable();
+    }
+
+    // ---- Approved table ----
+    function renderApprovedTable() {
+      const tbody = document.getElementById('approvedTable');
+      tbody.innerHTML = '';
+      approved.forEach((a, i) => {
+        tbody.insertAdjacentHTML('beforeend', `
+          <tr>
+            <td class="border px-2 py-1">${escapeHtml(a.name)}</td>
+            <td class="border px-2 py-1">${escapeHtml(a.address)}</td>
+            <td class="border px-2 py-1">₱${escapeHtml(a.salary)}</td>
+            <td class="border px-2 py-1">${escapeHtml(a.purpose)}</td>
+            <td class="border px-2 py-1 text-green-700 font-bold">${escapeHtml(a.status)}</td>
+            <td class="border px-2 py-1 text-center">
+              <button class="text-blue-600 underline mr-2" onclick="viewCertificate(${i})">View</button>
+              <button class="text-green-600 underline" onclick="downloadCertificate(${i})">Download</button>
+            </td>
+          </tr>`);
+      });
+    }
+
+    // ---- Create PDF (logo left, centered header) ----
+    async function createCertificatePDF(data) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+
+      // margin and positions
+      const marginLeft = 40;
+      const pageWidth = (doc.internal.pageSize.getWidth && doc.internal.pageSize.getWidth()) || doc.internal.pageSize.width;
+      const centerX = pageWidth / 2;
+
+      // load logo (preferred local file 'barangay-logo.png' in same folder)
+      let imgData = null;
+      try {
+        imgData = await loadImageAsDataURL('barangay-logo.png'); // your local logo file - replace if needed
+      } catch (e) {
+        imgData = null;
+      }
+
+      // add logo to left if available
+      if (imgData) {
+        try {
+          // draw logo at left top
+          doc.addImage(imgData, 'PNG', marginLeft, 45, 80, 80);
+        } catch (err) {
+          // fallback: ignore image error
+          console.warn('addImage failed, continuing without image', err);
+        }
+      }
+
+      // header center
+      doc.setFont('Times', 'bold');
+      doc.setFontSize(12);
+      doc.text('Republic of the Philippines', centerX, 70, { align: 'center' });
+      doc.setFontSize(14);
+      doc.text('Barangay Santa Maria', centerX, 88, { align: 'center' });
+      doc.setFontSize(16);
+      doc.text('CERTIFICATE OF INDIGENCY', centerX, 110, { align: 'center' });
+
+      // draw a thin separator line
+      doc.setLineWidth(0.5);
+      doc.line(marginLeft, 125, pageWidth - marginLeft, 125);
+
+      // body
+      doc.setFont('Times', 'normal');
+      doc.setFontSize(12);
+      const body = `TO WHOM IT MAY CONCERN:\n\nThis is to certify that ${data.name}, a resident of ${data.address}, is a bonafide resident of Barangay Santa Maria and is known to be an indigent member of the community whose monthly income is ₱${data.salary}.\n\nThis certification is issued upon the request of the above-named person for the purpose of ${data.purpose}.\n\nIssued this ${new Date().toLocaleDateString()} at Barangay Santa Maria, Lagonoy, Camarines Sur.`;
+
+      const split = doc.splitTextToSize(body, pageWidth - marginLeft * 2);
+      doc.text(split, marginLeft, 150);
+
+      // signature block (right)
+      const sigX = pageWidth - marginLeft - 160;
+      const sigY = 420;
+      doc.setFont('Times', 'bold');
+      doc.text('_________________________', sigX, sigY);
+      doc.text('HON. JUAN DELA CRUZ', sigX, sigY + 18);
+      doc.setFont('Times', 'normal');
+      doc.text('Barangay Captain', sigX + 10, sigY + 36);
+
+      // footer
+      doc.setFontSize(10);
+      doc.text('This certificate is valid only with the barangay seal and authorized signatures.', centerX, 560, { align: 'center' });
+
+      // return blob and filename
+      const safeName = (data.name || 'certificate').replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_\-]/g, '');
+      const filename = `Certificate_of_Indigency_${safeName}.pdf`;
+      const blob = doc.output('blob');
+
+      return { blob, filename };
+    }
+
+    // utility to load an image (local or remote) and convert to dataURL via canvas
+    function loadImageAsDataURL(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            const dataURL = canvas.toDataURL('image/png');
+            resolve(dataURL);
+          } catch (err) {
+            // if drawing to canvas fails (CORS or others)
+            reject(err);
+          }
+        };
+        img.onerror = (e) => reject(e);
+        img.src = src;
+      });
+    }
+
+    // ---- View / Download handlers ----
+    function viewCertificate(index) {
+      const entry = approved[index];
+      if (!entry || !entry.fileUrl) { alert('Certificate not available.'); return; }
+      window.open(entry.fileUrl, '_blank');
+    }
+
+    function downloadCertificate(index) {
+      const entry = approved[index];
+      if (!entry || !entry.fileUrl) { alert('Certificate not available.'); return; }
+      const a = document.createElement('a');
+      a.href = entry.fileUrl;
+      a.download = entry.filename || 'certificate.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // ---- small helper to avoid HTML injection in table cells ----
+    function escapeHtml(unsafe) {
+      if (unsafe === undefined || unsafe === null) return '';
+      return String(unsafe)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // revoke object URLs on unload
+    window.addEventListener('unload', () => {
+      approved.forEach(a => { if (a && a.fileUrl) URL.revokeObjectURL(a.fileUrl); });
+    });
+  </script>
+</body>
+</html>
